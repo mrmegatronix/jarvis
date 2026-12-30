@@ -3,39 +3,102 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>J.A.R.V.I.S. — Stark Admin Console</title>
+  <title>J.A.R.V.I.S. // Stark Admin Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #020810;
-      --panel: rgba(6, 22, 40, 0.84);
+      --panel: rgba(6, 22, 40, 0.82);
       --cyan: #00c4ff;
+      --cyan-bright: #00e5ff;
+      --gold: #ffb300;
       --green: #00ff88;
       --red: #ff6b6b;
-      --gold: #ffb300;
-      --text: #e2f7ff;
-      --dim: #7cb0c4;
-      --mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
-      --sans: 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
+      --text: #dff8ff;
+      --dim: #79a9bf;
+      --font-hud: 'Orbitron', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 25%, #08233d 0%, #020810 70%);
+      background: radial-gradient(circle at 50% 20%, #08213a 0%, #030d18 55%, #01050a 100%);
       color: var(--text);
-      font-family: var(--sans);
+      font-family: var(--font-hud);
+      display: flex;
+      flex-direction: column;
     }
 
-    @keyframes starkBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.12; } }
-    .blink-colon { animation: starkBlink 1s steps(1, end) infinite; color: var(--cyan); }
+    .clock-colon {
+      display: inline-block;
+      animation: blinkColon 1s steps(1, end) infinite;
+    }
+    @keyframes blinkColon {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.12; }
+    }
 
-    /* PIN Gate (pin-coded-access standard) */
-    .gate-overlay {
-      min-height: 100vh;
+    .top-bar {
+      height: 60px;
+      padding: 0 24px;
+      border-bottom: 1px solid rgba(0, 196, 255, 0.35);
+      background: rgba(2, 12, 24, 0.88);
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .top-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: var(--cyan-bright);
+      white-space: nowrap;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .clock {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--cyan-bright);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 1.2px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 196, 255, 0.4);
+      background: rgba(0, 196, 255, 0.1);
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .btn:hover { background: rgba(0, 196, 255, 0.24); border-color: var(--cyan-bright); }
+    .btn.primary { background: rgba(0, 196, 255, 0.24); border-color: var(--cyan-bright); color: var(--cyan-bright); }
+    .btn.gold { border-color: rgba(255, 179, 0, 0.55); background: rgba(255, 179, 0, 0.12); color: var(--gold); }
+
+    /* PIN-Coded Access Gate (pin-coded-access standard) */
+    .gate-wrap {
+      flex: 1;
+      display: grid;
+      place-items: center;
       padding: 24px;
     }
 
@@ -43,25 +106,33 @@
       width: 100%;
       max-width: 440px;
       background: var(--panel);
-      border: 1px solid rgba(0, 196, 255, 0.25);
-      border-radius: 16px;
-      padding: 36px 28px;
+      border: 1px solid rgba(0, 196, 255, 0.35);
+      border-radius: 14px;
+      padding: 34px 28px;
       text-align: center;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(0, 196, 255, 0.1);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 0 24px rgba(0, 196, 255, 0.08);
     }
 
-    .gate-title {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: 3px;
-      color: var(--cyan);
-      margin-bottom: 6px;
+    .gate-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .gate-heading {
+      font-size: 20px;
+      letter-spacing: 2px;
+      color: var(--cyan-bright);
+      margin-bottom: 8px;
     }
 
     .gate-sub {
-      font-size: 13px;
+      font-family: var(--font-mono);
+      font-size: 12px;
       color: var(--dim);
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
 
     .otp-row {
@@ -77,323 +148,360 @@
       border-radius: 10px;
       border: 1.5px solid rgba(255, 255, 255, 0.1);
       background: rgba(255, 255, 255, 0.04);
-      color: #fff;
-      font-family: var(--mono);
-      font-size: 22px;
-      font-variant-numeric: tabular-nums;
+      color: var(--text);
       text-align: center;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
       caret-color: #00c4ff;
       outline: none;
-      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
       -moz-appearance: textfield;
     }
+
     .otp-cell::-webkit-inner-spin-button,
     .otp-cell::-webkit-outer-spin-button {
       -webkit-appearance: none;
       margin: 0;
     }
-    .otp-cell:hover {
+
+    .otp-cell:hover:not(:read-only) {
       border-color: rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.08);
     }
+
+    .otp-cell.is-filled {
+      border-color: rgba(0, 196, 255, 0.45);
+      background: rgba(0, 196, 255, 0.08);
+    }
+
     .otp-cell:focus {
       border-color: #00c4ff;
-      background: rgba(0, 196, 255, 0.1);
+      background: rgba(0, 196, 255, 0.12);
       box-shadow: 0 0 0 4px rgba(0, 196, 255, 0.22);
     }
-    .otp-cell.filled {
-      border-color: rgba(0, 196, 255, 0.45);
-      background: rgba(0, 196, 255, 0.07);
-    }
-    .otp-cell.success {
+
+    .otp-row.is-success .otp-cell {
       border-color: #00ff88;
       background: rgba(0, 255, 136, 0.12);
       color: #00ff88;
       box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.18);
     }
-    .otp-cell.error {
+
+    .otp-row.is-error .otp-cell {
       border-color: #ff6b6b;
       background: rgba(255, 107, 107, 0.12);
       color: #ff6b6b;
       box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.18);
     }
 
-    @keyframes otpShake {
-      0%, 100% { transform: translateX(0); }
-      15% { transform: translateX(-2px); }
-      30% { transform: translateX(4px); }
-      45% { transform: translateX(-7px); }
-      60% { transform: translateX(7px); }
-      75% { transform: translateX(-7px); }
-      88% { transform: translateX(4px); }
-      95% { transform: translateX(-2px); }
-    }
     .otp-row.shake {
       animation: otpShake 500ms ease;
     }
+
+    @keyframes otpShake {
+      0%, 100% { transform: translateX(0); }
+      14% { transform: translateX(-2px); }
+      28% { transform: translateX(4px); }
+      42% { transform: translateX(-7px); }
+      57% { transform: translateX(7px); }
+      71% { transform: translateX(-7px); }
+      85% { transform: translateX(4px); }
+      92% { transform: translateX(-2px); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .otp-row.shake { animation: none; }
     }
 
     .otp-status {
       min-height: 18px;
-      font-family: var(--mono);
-      font-size: 12.5px;
-      color: var(--dim);
-      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
     }
-    .otp-status.success { color: #00ff88; }
-    .otp-status.error { color: #ff6b6b; }
+
+    .otp-status.is-success { color: #00ff88; }
+    .otp-status.is-error { color: #ff6b6b; }
 
     .gate-hint {
-      font-family: var(--mono);
+      font-family: var(--font-mono);
       font-size: 11px;
-      color: rgba(124, 176, 196, 0.7);
+      color: var(--dim);
     }
 
     /* Admin Console */
-    .admin-shell {
+    .console-wrap {
       display: none;
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 20px 24px 36px;
+      max-width: 1160px;
+      width: 100%;
+      margin: 22px auto;
+      padding: 0 20px 32px;
+      gap: 16px;
     }
-    .admin-shell.unlocked { display: block; }
 
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 20px;
-      background: var(--panel);
-      border: 1px solid rgba(0, 196, 255, 0.25);
-      border-radius: 10px;
-      margin-bottom: 18px;
-    }
-    .top-bar h1 {
-      font-size: 20px;
-      letter-spacing: 3px;
-      color: var(--cyan);
-    }
-    .top-links { display: flex; gap: 10px; align-items: center; }
-    .btn {
-      font-family: var(--mono);
-      font-size: 12px;
-      padding: 8px 14px;
-      border-radius: 7px;
-      border: 1px solid rgba(0, 196, 255, 0.35);
-      background: rgba(0, 196, 255, 0.1);
-      color: var(--text);
-      text-decoration: none;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn:hover { background: rgba(0, 196, 255, 0.24); border-color: var(--cyan); }
-    .btn.primary { background: var(--cyan); color: #020810; font-weight: 700; }
-
-    .grid {
+    .console-wrap.visible {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
     }
 
     .card {
       background: var(--panel);
-      border: 1px solid rgba(0, 196, 255, 0.22);
+      border: 1px solid rgba(0, 196, 255, 0.35);
       border-radius: 10px;
       padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .card h2 {
-      font-size: 14px;
+
+    .card-title {
+      font-size: 13px;
       letter-spacing: 2px;
-      color: var(--cyan);
+      color: var(--cyan-bright);
       border-bottom: 1px solid rgba(0, 196, 255, 0.2);
       padding-bottom: 8px;
-      margin-bottom: 14px;
+      text-transform: uppercase;
     }
 
-    .field { margin-bottom: 12px; }
-    .field label {
-      display: block;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--dim);
-      margin-bottom: 5px;
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
+
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 1px;
+    }
+
     .field input, .field select, .field textarea {
-      width: 100%;
+      background: rgba(2, 12, 24, 0.9);
+      border: 1px solid rgba(0, 196, 255, 0.35);
+      border-radius: 6px;
       padding: 9px 11px;
-      border-radius: 7px;
-      border: 1px solid rgba(0, 196, 255, 0.24);
-      background: rgba(0, 10, 22, 0.85);
-      color: #fff;
-      font-family: var(--mono);
-      font-size: 12.5px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
       outline: none;
     }
+
     .field input:focus, .field select:focus, .field textarea:focus {
-      border-color: var(--cyan);
+      border-color: var(--cyan-bright);
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
     }
 
-    .row-inline { display: flex; gap: 10px; align-items: center; }
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
     .check-row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-family: var(--mono);
-      font-size: 12.5px;
-      margin-bottom: 12px;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
     }
-    .check-row input { width: auto; }
 
     .save-bar {
-      margin-top: 18px;
+      grid-column: 1 / -1;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 14px 20px;
+      justify-content: space-between;
       background: var(--panel);
-      border: 1px solid rgba(0, 196, 255, 0.25);
+      border: 1px solid rgba(0, 196, 255, 0.35);
       border-radius: 10px;
+      padding: 14px 20px;
     }
-    .status-msg { font-family: var(--mono); font-size: 12.5px; color: var(--green); }
+
+    .save-msg {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--green);
+    }
+
+    @media (max-width: 900px) {
+      .console-wrap.visible { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <!-- PIN ACCESS GATE -->
-  <div class="gate-overlay" id="pinGate">
+  <header class="top-bar">
+    <div class="top-title">STARK INDUSTRIES // J.A.R.V.I.S. ADMIN</div>
+    <div class="top-right">
+      <div id="adminClock" class="clock">00<span class="clock-colon">:</span>00<span class="clock-colon">:</span>00</div>
+      <a class="btn" href="/">LIVE HUD</a>
+      <a class="btn" href="/remote.html">REMOTE</a>
+    </div>
+  </header>
+
+  <!-- PIN-Coded Access Gate -->
+  <section id="gateWrap" class="gate-wrap">
     <div class="gate-card">
-      <div class="gate-title">STARK SECURITY</div>
-      <div class="gate-sub">Enter 6-digit J.A.R.V.I.S. authorization PIN</div>
-      <div id="otpMount"></div>
-      <div class="gate-hint">Default PIN: 123456 (changeable inside Admin)</div>
+      <div class="gate-badge">STARK SECURITY CLEARANCE</div>
+      <h1 class="gate-heading">AUTHORIZATION PIN</h1>
+      <p class="gate-sub">Enter 6-digit Stark Industries access code</p>
+      <div id="otpContainer"></div>
+      <div class="gate-hint">Default initial PIN: 123456 (rotatable after login)</div>
     </div>
-  </div>
+  </section>
 
-  <!-- ADMIN CONSOLE -->
-  <div class="admin-shell" id="adminShell">
-    <header class="top-bar">
-      <h1>J.A.R.V.I.S. ADMIN CONSOLE</h1>
-      <div class="top-links">
-        <span style="font-family:var(--mono);font-size:15px;color:var(--cyan)" id="adminClock">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</span>
-        <a class="btn" href="/">LIVE HUD</a>
-        <a class="btn" href="/remote.html">REMOTE</a>
+  <!-- Unlocked Admin Console -->
+  <main id="consoleWrap" class="console-wrap">
+    <section class="card">
+      <h2 class="card-title">AI Neural Backends (Gemini + Ollama + Offline)</h2>
+      <div class="field">
+        <label for="aiProvider">PRIMARY ROUTING MODE</label>
+        <select id="aiProvider">
+          <option value="auto">Auto (Gemini -> Local Ollama -> Offline Core)</option>
+          <option value="gemini">Gemini API Only (Offline fallback)</option>
+          <option value="ollama">Local Ollama Only (Offline fallback)</option>
+          <option value="offline">Offline Stark Command Core Only</option>
+        </select>
       </div>
-    </header>
+      <div class="field">
+        <label for="geminiApiKey">GEMINI API KEY <span id="geminiKeyState" style="color:var(--gold)"></span></label>
+        <input id="geminiApiKey" type="password" placeholder="Leave blank to keep existing key" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="geminiModel">GEMINI MODEL</label>
+        <input id="geminiModel" type="text" placeholder="gemini-2.5-flash" />
+      </div>
+      <div class="field">
+        <label for="ollamaUrl">LOCAL OLLAMA BASE URL</label>
+        <input id="ollamaUrl" type="text" placeholder="http://127.0.0.1:11434" />
+      </div>
+      <div class="field">
+        <label for="ollamaModel">OLLAMA MODEL</label>
+        <div class="row">
+          <input id="ollamaModel" type="text" style="flex:1" placeholder="llama3.2" />
+          <button id="scanOllamaBtn" class="btn" type="button">SCAN MODELS</button>
+        </div>
+        <div id="ollamaScanResult" style="font-family:var(--font-mono);font-size:11px;color:var(--dim);"></div>
+      </div>
+    </section>
 
-    <div class="grid">
-      <!-- AI BACKENDS (Gemini + Ollama + Offline; NO OpenAI) -->
-      <section class="card">
-        <h2>AI NEURAL BACKENDS (GEMINI / OLLAMA / OFFLINE)</h2>
-        <div class="field">
-          <label>Active Routing Mode</label>
-          <select id="aiProvider">
-            <option value="auto">Auto (Gemini -> Ollama -> Offline)</option>
-            <option value="gemini">Gemini API Only</option>
-            <option value="ollama">Local Ollama Only</option>
-            <option value="offline">Offline Stark Command Core</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Gemini API Key <span id="geminiKeyState" style="color:var(--green)"></span></label>
-          <input id="geminiApiKey" type="password" placeholder="Paste Gemini API key (leave blank to keep existing)" />
-        </div>
-        <div class="field">
-          <label>Gemini Model</label>
-          <input id="geminiModel" type="text" placeholder="gemini-2.5-flash" />
-        </div>
-        <div class="field">
-          <label>Local Ollama URL</label>
-          <div class="row-inline">
-            <input id="ollamaUrl" type="text" placeholder="http://127.0.0.1:11434" />
-            <button class="btn" id="fetchOllamaBtn" type="button">SCAN MODELS</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>Ollama Model</label>
-          <input id="ollamaModel" type="text" list="ollamaModelList" placeholder="llama3.2" />
-          <datalist id="ollamaModelList"></datalist>
-        </div>
-        <div class="field">
-          <label>J.A.R.V.I.S. System Persona Prompt</label>
-          <textarea id="systemPrompt" rows="3"></textarea>
-        </div>
-      </section>
+    <section class="card">
+      <h2 class="card-title">Home Assistant Smart Home Link</h2>
+      <label class="check-row">
+        <input id="haEnabled" type="checkbox" />
+        <span>Enable Live Home Assistant API</span>
+      </label>
+      <div class="field">
+        <label for="haUrl">HOME ASSISTANT URL</label>
+        <input id="haUrl" type="text" placeholder="http://192.168.1.xxx:8123" />
+      </div>
+      <div class="field">
+        <label for="haToken">LONG-LIVED ACCESS TOKEN <span id="haTokenState" style="color:var(--gold)"></span></label>
+        <input id="haToken" type="password" placeholder="Leave blank to keep existing token" autocomplete="off" />
+      </div>
+      <div class="row">
+        <button id="testHaBtn" class="btn" type="button">TEST HA CONNECTION</button>
+        <span id="haTestResult" style="font-family:var(--font-mono);font-size:11px;color:var(--dim);"></span>
+      </div>
+    </section>
 
-      <!-- HOME ASSISTANT + VOICE + SECURITY -->
-      <section class="card">
-        <h2>HOME ASSISTANT &amp; VOICE SYNTHESIS</h2>
-        <label class="check-row">
-          <input type="checkbox" id="haEnabled" />
-          <span>Enable Live Home Assistant Integration</span>
-        </label>
-        <div class="field">
-          <label>Home Assistant Base URL</label>
-          <input id="haUrl" type="text" placeholder="http://192.168.1.xxx:8123" />
-        </div>
-        <div class="field">
-          <label>Home Assistant Long-Lived Token <span id="haTokenState" style="color:var(--green)"></span></label>
-          <div class="row-inline">
-            <input id="haToken" type="password" placeholder="Paste HA token (leave blank to keep existing)" />
-            <button class="btn" id="testHaBtn" type="button">TEST HA</button>
-          </div>
-        </div>
+    <section class="card">
+      <h2 class="card-title">Voice Synthesis &amp; Persona</h2>
+      <label class="check-row">
+        <input id="ttsEnabled" type="checkbox" />
+        <span>Enable J.A.R.V.I.S. Spoken Replies (TTS)</span>
+      </label>
+      <div class="field">
+        <label for="voiceRate">SPEECH RATE (0.6 - 1.8)</label>
+        <input id="voiceRate" type="number" step="0.05" min="0.6" max="1.8" />
+      </div>
+      <div class="field">
+        <label for="voicePitch">SPEECH PITCH (0.5 - 1.6)</label>
+        <input id="voicePitch" type="number" step="0.05" min="0.5" max="1.6" />
+      </div>
+      <div class="field">
+        <label for="systemPrompt">STARK SYSTEM PERSONA</label>
+        <textarea id="systemPrompt" rows="3"></textarea>
+      </div>
+    </section>
 
-        <hr style="border:0;border-top:1px solid rgba(0,196,255,0.18);margin:14px 0" />
-
-        <label class="check-row">
-          <input type="checkbox" id="ttsEnabled" />
-          <span>Enable J.A.R.V.I.S. Voice Synthesis (TTS)</span>
-        </label>
-        <div class="row-inline" style="margin-bottom:12px;">
-          <div class="field" style="flex:1;margin:0">
-            <label>Speech Rate</label>
-            <input id="voiceRate" type="number" step="0.05" min="0.6" max="1.6" />
-          </div>
-          <div class="field" style="flex:1;margin:0">
-            <label>Speech Pitch</label>
-            <input id="voicePitch" type="number" step="0.05" min="0.5" max="1.5" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Change 6-Digit Admin PIN (optional)</label>
-          <input id="newPin" type="password" maxlength="6" inputmode="numeric" placeholder="Leave blank to keep current PIN" />
-        </div>
-      </section>
-    </div>
+    <section class="card">
+      <h2 class="card-title">Security // Rotate 6-Digit PIN</h2>
+      <div class="field">
+        <label for="newPinInput">NEW 6-DIGIT NUMERIC PIN</label>
+        <input id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="6 digits" />
+      </div>
+      <div class="row">
+        <button id="rotatePinBtn" class="btn gold" type="button">UPDATE PIN</button>
+        <span id="pinMsg" style="font-family:var(--font-mono);font-size:11px;color:var(--dim);"></span>
+      </div>
+    </section>
 
     <div class="save-bar">
-      <span class="status-msg" id="saveStatus">Ready.</span>
-      <button class="btn primary" id="saveBtn" type="button">SAVE CONFIGURATION</button>
+      <span id="saveMsg" class="save-msg"></span>
+      <button id="saveConfigBtn" class="btn primary" type="button">SAVE CONFIGURATION</button>
     </div>
-  </div>
+  </main>
 
   <script>
-    // Blinking colon clock
+    // Blinking-Colon Clock
     function tickClock() {
-      const n = new Date();
+      const now = new Date();
       const el = document.getElementById('adminClock');
-      if (el) {
-        el.innerHTML = `${String(n.getHours()).padStart(2,'0')}<span class="blink-colon">:</span>${String(n.getMinutes()).padStart(2,'0')}<span class="blink-colon">:</span>${String(n.getSeconds()).padStart(2,'0')}`;
-      }
+      el.innerHTML =
+        `${String(now.getHours()).padStart(2, '0')}<span class="clock-colon">:</span>` +
+        `${String(now.getMinutes()).padStart(2, '0')}<span class="clock-colon">:</span>` +
+        `${String(now.getSeconds()).padStart(2, '0')}`;
     }
     tickClock();
     setInterval(tickClock, 1000);
 
-    // pin-coded-access standard OTP controller
-    function createOtpInput(container, { length = 6, onChange, onComplete, validate } = {}) {
+    // pin-coded-access standard OTP Controller
+    function createOtpInput(container, options = {}) {
+      const length = options.length || 6;
       const row = document.createElement('div');
       row.className = 'otp-row';
       row.setAttribute('role', 'group');
       row.setAttribute('aria-label', 'One-time verification code');
 
-      const status = document.createElement('div');
-      status.className = 'otp-status';
-      status.setAttribute('role', 'status');
-      status.setAttribute('aria-live', 'polite');
+      const statusEl = document.createElement('div');
+      statusEl.className = 'otp-status';
+      statusEl.setAttribute('role', 'status');
+      statusEl.setAttribute('aria-live', 'polite');
 
       const cells = [];
+
+      function updateFilledState() {
+        cells.forEach((c) => c.classList.toggle('is-filled', c.value.length === 1));
+      }
+
+      function getValue() {
+        return cells.map((c) => c.value).join('');
+      }
+
+      function clearFeedback() {
+        row.classList.remove('is-error', 'is-success', 'shake');
+        statusEl.className = 'otp-status';
+        statusEl.textContent = '';
+      }
+
+      async function checkComplete() {
+        const code = getValue();
+        if (options.onChange) options.onChange(code);
+        if (code.length === length) {
+          if (options.onComplete) options.onComplete(code);
+          if (typeof options.validate === 'function') {
+            const ok = await options.validate(code);
+            if (ok) controller.setSuccess('Verified');
+            else controller.setError('Invalid code, try again');
+          }
+        }
+      }
+
       for (let i = 0; i < length; i++) {
         const input = document.createElement('input');
         input.type = 'text';
@@ -402,145 +510,140 @@
         input.autocomplete = 'one-time-code';
         input.className = 'otp-cell';
         input.setAttribute('aria-label', `Digit ${i + 1}`);
+
+        input.addEventListener('focus', () => {
+          input.select();
+        });
+
+        input.addEventListener('input', (e) => {
+          if (input.readOnly) return;
+          clearFeedback();
+          const digits = String(e.target.value || '').replace(/\D/g, '');
+          const ch = digits.charAt(0) || '';
+          input.value = ch;
+          updateFilledState();
+          if (ch) {
+            const nextEmpty = cells.findIndex((c, idx) => idx > i && !c.value);
+            const targetIdx = nextEmpty !== -1 ? nextEmpty : Math.min(length - 1, i + 1);
+            if (i < length - 1) cells[targetIdx].focus();
+          }
+          checkComplete();
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (input.readOnly) return;
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            if (i > 0) cells[i - 1].focus();
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            if (i < length - 1) cells[i + 1].focus();
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            clearFeedback();
+            if (input.value) {
+              input.value = '';
+              updateFilledState();
+              if (options.onChange) options.onChange(getValue());
+            } else if (i > 0) {
+              cells[i - 1].value = '';
+              updateFilledState();
+              cells[i - 1].focus();
+              if (options.onChange) options.onChange(getValue());
+            }
+          } else if (e.key === 'Delete') {
+            e.preventDefault();
+            clearFeedback();
+            input.value = '';
+            updateFilledState();
+            if (options.onChange) options.onChange(getValue());
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            cells[0].focus();
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            let lastFilled = -1;
+            cells.forEach((c, idx) => { if (c.value) lastFilled = idx; });
+            cells[lastFilled === -1 ? 0 : Math.min(length - 1, lastFilled)].focus();
+          } else if (e.key.length === 1 && /\d/.test(e.key) && input.value === e.key) {
+            // Allow typing same digit twice to advance cleanly
+            e.preventDefault();
+            clearFeedback();
+            input.value = e.key;
+            updateFilledState();
+            if (i < length - 1) cells[i + 1].focus();
+            checkComplete();
+          }
+        });
+
+        input.addEventListener('paste', (e) => {
+          if (input.readOnly) return;
+          e.preventDefault();
+          const raw = (e.clipboardData || window.clipboardData).getData('text') || '';
+          const digits = raw.replace(/\D/g, '').slice(0, length);
+          if (!digits) return;
+          clearFeedback();
+          let cursor = i;
+          for (const d of digits) {
+            if (cursor >= length) break;
+            cells[cursor].value = d;
+            cursor++;
+          }
+          updateFilledState();
+          cells[Math.min(length - 1, cursor)].focus();
+          checkComplete();
+        });
+
         cells.push(input);
         row.appendChild(input);
       }
 
       container.innerHTML = '';
       container.appendChild(row);
-      container.appendChild(status);
+      container.appendChild(statusEl);
 
-      const getValue = () => cells.map((c) => c.value).join('');
-      const updateFilled = () => cells.forEach((c) => c.classList.toggle('filled', c.value !== ''));
-
-      const clearStateClasses = () => {
-        row.classList.remove('shake');
-        status.className = 'otp-status';
-        status.textContent = '';
-        cells.forEach((c) => {
-          c.classList.remove('success', 'error');
-          c.readOnly = false;
-        });
-      };
-
-      const setSuccess = (msg = 'Verified') => {
-        clearStateClasses();
-        cells.forEach((c) => { c.classList.add('success'); c.readOnly = true; });
-        status.classList.add('success');
-        status.textContent = msg;
-      };
-
-      const setError = (msg = 'Invalid code, try again') => {
-        clearStateClasses();
-        cells.forEach((c) => c.classList.add('error'));
-        status.classList.add('error');
-        status.textContent = msg;
-        void row.offsetWidth;
-        row.classList.add('shake');
-      };
-
-      const checkComplete = async () => {
-        const code = getValue();
-        onChange?.(code);
-        if (code.length === length) {
-          onComplete?.(code);
-          if (validate) {
-            const ok = await validate(code);
-            if (ok) setSuccess('Verified');
-            else setError('Invalid code, try again');
-          }
+      const controller = {
+        getValue,
+        setValue(str) {
+          const digits = String(str || '').replace(/\D/g, '').slice(0, length);
+          cells.forEach((c, idx) => { c.value = digits[idx] || ''; });
+          updateFilledState();
+        },
+        clear() {
+          cells.forEach((c) => { c.value = ''; c.readOnly = false; });
+          clearFeedback();
+          updateFilledState();
+          cells[0].focus();
+        },
+        focus() {
+          cells[0].focus();
+        },
+        setError(message = 'Invalid code, try again') {
+          row.classList.remove('is-success', 'shake');
+          void row.offsetWidth;
+          row.classList.add('is-error', 'shake');
+          statusEl.className = 'otp-status is-error';
+          statusEl.textContent = message;
+        },
+        setSuccess(message = 'Verified') {
+          row.classList.remove('is-error', 'shake');
+          row.classList.add('is-success');
+          cells.forEach((c) => { c.readOnly = true; });
+          statusEl.className = 'otp-status is-success';
+          statusEl.textContent = message;
+        },
+        reset() {
+          controller.clear();
         }
       };
 
-      cells.forEach((cell, idx) => {
-        cell.addEventListener('focus', () => cell.select());
-
-        cell.addEventListener('input', () => {
-          if (cell.readOnly) return;
-          clearStateClasses();
-          const digits = cell.value.replace(/\D/g, '');
-          cell.value = digits.charAt(0) || '';
-          updateFilled();
-          if (cell.value) {
-            const nextEmpty = cells.findIndex((c, j) => j > idx && !c.value);
-            if (nextEmpty !== -1) cells[nextEmpty].focus();
-            else if (idx + 1 < length) cells[idx + 1].focus();
-          }
-          checkComplete();
-        });
-
-        cell.addEventListener('keydown', (e) => {
-          if (cell.readOnly) return;
-          if (e.key === 'ArrowLeft') { e.preventDefault(); if (idx > 0) cells[idx - 1].focus(); }
-          else if (e.key === 'ArrowRight') { e.preventDefault(); if (idx + 1 < length) cells[idx + 1].focus(); }
-          else if (e.key === 'Home') { e.preventDefault(); cells[0].focus(); }
-          else if (e.key === 'End') {
-            e.preventDefault();
-            const lastFilled = cells.map((c) => c.value).lastIndexOf(cells.findLast?.((c) => c.value)?.value);
-            cells[Math.max(0, lastFilled === -1 ? 0 : Math.min(length - 1, lastFilled))].focus();
-          } else if (e.key === 'Delete') {
-            e.preventDefault();
-            clearStateClasses();
-            cell.value = '';
-            updateFilled();
-            onChange?.(getValue());
-          } else if (e.key === 'Backspace') {
-            e.preventDefault();
-            clearStateClasses();
-            if (cell.value) {
-              cell.value = '';
-            } else if (idx > 0) {
-              cells[idx - 1].value = '';
-              cells[idx - 1].focus();
-            }
-            updateFilled();
-            onChange?.(getValue());
-          } else if (/^\d$/.test(e.key) && cell.value === e.key) {
-            e.preventDefault();
-            clearStateClasses();
-            cell.value = e.key;
-            updateFilled();
-            if (idx + 1 < length) cells[idx + 1].focus();
-            checkComplete();
-          }
-        });
-
-        cell.addEventListener('paste', (e) => {
-          e.preventDefault();
-          if (cell.readOnly) return;
-          clearStateClasses();
-          const digits = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').slice(0, length);
-          if (!digits) return;
-          let pos = idx;
-          for (const d of digits) {
-            if (pos >= length) break;
-            cells[pos].value = d;
-            pos++;
-          }
-          updateFilled();
-          cells[Math.min(pos, length - 1)].focus();
-          checkComplete();
-        });
-      });
-
-      return {
-        getValue,
-        setValue(str) {
-          const digits = String(str).replace(/\D/g, '').slice(0, length);
-          cells.forEach((c, i) => { c.value = digits[i] || ''; });
-          updateFilled();
-        },
-        clear() { clearStateClasses(); cells.forEach((c) => { c.value = ''; }); updateFilled(); cells[0].focus(); },
-        focus() { cells[0].focus(); },
-        setError,
-        setSuccess,
-        reset() { clearStateClasses(); cells.forEach((c) => { c.value = ''; }); updateFilled(); }
-      };
+      cells[0].focus();
+      return controller;
     }
 
     let adminToken = '';
 
-    const otp = createOtpInput(document.getElementById('otpMount'), {
+    const otp = createOtpInput(document.getElementById('otpContainer'), {
       length: 6,
       validate: async (code) => {
         try {
@@ -550,62 +653,67 @@
             body: JSON.stringify({ pin: code })
           });
           const data = await res.json();
-          if (res.ok && data.verified) {
+          if (res.ok && (data.verified || data.valid)) {
             adminToken = data.token;
-            setTimeout(() => {
-              document.getElementById('pinGate').style.display = 'none';
-              document.getElementById('adminShell').classList.add('unlocked');
-              loadAdminConfig();
-            }, 450);
+            setTimeout(() => unlockConsole(), 450);
             return true;
           }
+          setTimeout(() => otp.clear(), 750);
           return false;
         } catch {
           return false;
         }
       }
     });
-    otp.focus();
 
-    async function loadAdminConfig() {
-      const res = await fetch('/api/admin/config', { headers: { 'x-jarvis-token': adminToken } });
-      const cfg = await res.json();
-      document.getElementById('aiProvider').value = cfg.ai.provider;
-      document.getElementById('geminiKeyState').textContent = cfg.ai.hasGeminiKey ? '(SAVED)' : '(NOT SET)';
-      document.getElementById('geminiModel').value = cfg.ai.geminiModel;
-      document.getElementById('ollamaUrl').value = cfg.ai.ollamaUrl;
-      document.getElementById('ollamaModel').value = cfg.ai.ollamaModel;
-      document.getElementById('systemPrompt').value = cfg.ai.systemPrompt;
-
-      document.getElementById('haEnabled').checked = cfg.homeAssistant.enabled;
-      document.getElementById('haUrl').value = cfg.homeAssistant.url;
-      document.getElementById('haTokenState').textContent = cfg.homeAssistant.hasToken ? '(SAVED)' : '(NOT SET)';
-
-      document.getElementById('ttsEnabled').checked = cfg.voice.ttsEnabled;
-      document.getElementById('voiceRate').value = cfg.voice.rate;
-      document.getElementById('voicePitch').value = cfg.voice.pitch;
+    async function unlockConsole() {
+      document.getElementById('gateWrap').style.display = 'none';
+      document.getElementById('consoleWrap').classList.add('visible');
+      await loadAdminConfig();
     }
 
-    document.getElementById('fetchOllamaBtn').addEventListener('click', async () => {
-      const status = document.getElementById('saveStatus');
-      status.textContent = 'Scanning Ollama models...';
+    async function loadAdminConfig() {
+      const res = await fetch('/api/admin/config', {
+        headers: { 'x-jarvis-token': adminToken }
+      });
+      const cfg = await res.json();
+      document.getElementById('aiProvider').value = cfg.ai.provider || 'auto';
+      document.getElementById('geminiKeyState').textContent = (cfg.ai.hasGeminiKey || cfg.ai.geminiConfigured) ? '(CONFIGURED)' : '(NOT SET)';
+      document.getElementById('geminiModel').value = cfg.ai.geminiModel || 'gemini-2.5-flash';
+      document.getElementById('ollamaUrl').value = cfg.ai.ollamaUrl || 'http://127.0.0.1:11434';
+      document.getElementById('ollamaModel').value = cfg.ai.ollamaModel || 'llama3.2';
+      document.getElementById('systemPrompt').value = cfg.ai.systemPrompt || '';
+
+      document.getElementById('haEnabled').checked = Boolean(cfg.homeAssistant.enabled);
+      document.getElementById('haUrl').value = cfg.homeAssistant.url || '';
+      document.getElementById('haTokenState').textContent = (cfg.homeAssistant.hasToken || cfg.homeAssistant.tokenConfigured) ? '(CONFIGURED)' : '(NOT SET)';
+
+      document.getElementById('ttsEnabled').checked = cfg.voice.ttsEnabled !== false;
+      document.getElementById('voiceRate').value = cfg.voice.rate ?? 1.02;
+      document.getElementById('voicePitch').value = cfg.voice.pitch ?? 0.92;
+    }
+
+    document.getElementById('scanOllamaBtn').addEventListener('click', async () => {
+      const out = document.getElementById('ollamaScanResult');
       const url = document.getElementById('ollamaUrl').value.trim();
+      out.textContent = 'Scanning Ollama...';
       const res = await fetch(`/api/admin/ollama-models?url=${encodeURIComponent(url)}`, {
         headers: { 'x-jarvis-token': adminToken }
       });
       const data = await res.json();
-      if (data.ok) {
-        const list = document.getElementById('ollamaModelList');
-        list.innerHTML = data.models.map((m) => `<option value="${m}"></option>`).join('');
-        status.textContent = `Found ${data.models.length} Ollama model(s).`;
+      if (data.ok && data.models.length) {
+        out.style.color = '#00ff88';
+        out.textContent = `Found: ${data.models.join(', ')}`;
+        document.getElementById('ollamaModel').value = data.models[0];
       } else {
-        status.textContent = `Ollama scan failed: ${data.error}`;
+        out.style.color = '#ffb300';
+        out.textContent = data.error ? `Unreachable: ${data.error}` : 'No local models found.';
       }
     });
 
     document.getElementById('testHaBtn').addEventListener('click', async () => {
-      const status = document.getElementById('saveStatus');
-      status.textContent = 'Testing Home Assistant connection...';
+      const out = document.getElementById('haTestResult');
+      out.textContent = 'Testing...';
       const res = await fetch('/api/admin/ha-test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-jarvis-token': adminToken },
@@ -615,13 +723,14 @@
         })
       });
       const data = await res.json();
-      status.textContent = data.ok ? `HA OK: ${data.message}` : `HA Error: ${data.error}`;
+      out.style.color = data.ok ? '#00ff88' : '#ff6b6b';
+      out.textContent = data.ok ? data.message : `Failed: ${data.error}`;
     });
 
-    document.getElementById('saveBtn').addEventListener('click', async () => {
-      const status = document.getElementById('saveStatus');
+    document.getElementById('saveConfigBtn').addEventListener('click', async () => {
+      const msg = document.getElementById('saveMsg');
+      msg.textContent = 'Saving...';
       const payload = {
-        newPin: document.getElementById('newPin').value.trim(),
         ai: {
           provider: document.getElementById('aiProvider').value,
           geminiApiKey: document.getElementById('geminiApiKey').value.trim(),
@@ -637,8 +746,8 @@
         },
         voice: {
           ttsEnabled: document.getElementById('ttsEnabled').checked,
-          rate: Number(document.getElementById('voiceRate').value || 1.02),
-          pitch: Number(document.getElementById('voicePitch').value || 0.92)
+          rate: parseFloat(document.getElementById('voiceRate').value) || 1.02,
+          pitch: parseFloat(document.getElementById('voicePitch').value) || 0.92
         }
       };
       const res = await fetch('/api/admin/config', {
@@ -647,13 +756,37 @@
         body: JSON.stringify(payload)
       });
       if (res.ok) {
-        status.textContent = 'Configuration saved and broadcast to HUD.';
+        msg.style.color = '#00ff88';
+        msg.textContent = 'Configuration saved and synced to live HUD.';
         document.getElementById('geminiApiKey').value = '';
         document.getElementById('haToken').value = '';
-        document.getElementById('newPin').value = '';
-        loadAdminConfig();
+        await loadAdminConfig();
       } else {
-        status.textContent = 'Save failed.';
+        msg.style.color = '#ff6b6b';
+        msg.textContent = 'Failed to save configuration.';
+      }
+    });
+
+    document.getElementById('rotatePinBtn').addEventListener('click', async () => {
+      const newPin = document.getElementById('newPinInput').value.trim();
+      const out = document.getElementById('pinMsg');
+      if (!/^\d{6}$/.test(newPin)) {
+        out.style.color = '#ff6b6b';
+        out.textContent = 'PIN must be exactly 6 numeric digits.';
+        return;
+      }
+      const res = await fetch('/api/admin/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-jarvis-token': adminToken },
+        body: JSON.stringify({ newPin })
+      });
+      if (res.ok) {
+        out.style.color = '#00ff88';
+        out.textContent = 'PIN updated.';
+        document.getElementById('newPinInput').value = '';
+      } else {
+        out.style.color = '#ff6b6b';
+        out.textContent = 'Failed to update PIN.';
       }
     });
   </script>

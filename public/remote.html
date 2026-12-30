@@ -3,189 +3,286 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>J.A.R.V.I.S. — Stark Mobile Remote</title>
+  <title>J.A.R.V.I.S. // Stark Remote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #020810;
-      --panel: rgba(6, 22, 40, 0.84);
+      --panel: rgba(6, 22, 40, 0.85);
       --cyan: #00e5ff;
       --gold: #ffb300;
       --green: #00ff88;
-      --text: #e2f7ff;
-      --dim: #7cb0c4;
-      --mono: 'JetBrains Mono', 'Consolas', monospace;
+      --red: #ff5252;
+      --text: #dff8ff;
+      --dim: #79a9bf;
+      --font-hud: 'Orbitron', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at 50% 10%, #08233d 0%, #020810 75%);
-      color: var(--text);
-      font-family: 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
       min-height: 100vh;
-      padding: 16px;
+      background: radial-gradient(circle at 50% 0%, #092542, #020810 65%);
+      color: var(--text);
+      font-family: var(--font-hud);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 680px;
+      margin: 0 auto;
     }
-    @keyframes starkBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.12; } }
-    .blink-colon { animation: starkBlink 1s steps(1, end) infinite; color: var(--cyan); }
-
-    .wrap { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-    .card {
+    .clock-colon { display: inline-block; animation: blinkColon 1s steps(1, end) infinite; }
+    @keyframes blinkColon { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.12; } }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
       background: var(--panel);
-      border: 1px solid rgba(0, 229, 255, 0.25);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
-    .head { display: flex; justify-content: space-between; align-items: center; }
-    .title { font-size: 18px; letter-spacing: 3px; color: var(--cyan); font-weight: 700; }
-    .clock { font-family: var(--mono); font-size: 18px; color: var(--cyan); }
-    .stats { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--dim); margin-top: 8px; }
-
-    .cmd-row { display: flex; gap: 8px; }
-    .cmd-row input {
-      flex: 1;
-      padding: 11px 12px;
+      border: 1px solid rgba(0, 229, 255, 0.35);
       border-radius: 8px;
-      border: 1px solid rgba(0, 229, 255, 0.28);
-      background: rgba(0, 10, 22, 0.85);
-      color: #fff;
-      font-family: var(--mono);
+      gap: 10px;
+    }
+    .title { font-size: 15px; letter-spacing: 2px; color: var(--cyan); white-space: nowrap; }
+    .clock { font-family: var(--font-mono); font-size: 18px; color: var(--cyan); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .label { font-size: 11px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      font-family: var(--font-mono);
+      text-align: center;
+    }
+    .stat-box {
+      background: rgba(0, 229, 255, 0.06);
+      border: 1px solid rgba(0, 229, 255, 0.2);
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .stat-k { font-size: 10px; color: var(--dim); }
+    .stat-v { font-size: 18px; font-weight: 700; color: var(--cyan); }
+    .cmd-row { display: flex; gap: 8px; }
+    .cmd-input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(2, 12, 24, 0.9);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 6px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-family: var(--font-mono);
       font-size: 13px;
     }
     .btn {
-      padding: 10px 14px;
-      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 1px;
+      padding: 10px 12px;
+      border-radius: 6px;
       border: 1px solid rgba(0, 229, 255, 0.4);
-      background: rgba(0, 229, 255, 0.14);
+      background: rgba(0, 229, 255, 0.12);
       color: var(--cyan);
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      text-align: center;
     }
     .btn.gold { border-color: rgba(255, 179, 0, 0.5); color: var(--gold); background: rgba(255, 179, 0, 0.1); }
-    .proto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .ha-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .btn.listening { border-color: var(--red); color: var(--red); background: rgba(255, 82, 82, 0.2); }
+    .proto-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .ha-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .ha-btn {
+      background: rgba(7, 29, 52, 0.7);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 6px;
+      padding: 10px;
       text-align: left;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(0, 229, 255, 0.22);
-      background: rgba(0, 229, 255, 0.06);
       color: var(--text);
       cursor: pointer;
+      font-family: inherit;
     }
-    .ha-btn.on { border-color: var(--green); background: rgba(0, 255, 136, 0.08); }
-    .ha-btn small { display: block; font-family: var(--mono); color: var(--dim); font-size: 11px; }
+    .ha-btn.is-on { border-color: rgba(0, 255, 136, 0.6); }
+    .ha-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ha-state { font-family: var(--font-mono); font-size: 10px; color: var(--dim); margin-top: 3px; text-transform: uppercase; }
+    .ha-btn.is-on .ha-state { color: var(--green); }
     .reply-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text);
       background: rgba(0, 229, 255, 0.06);
-      border-left: 3px solid var(--cyan);
-      font-size: 13.5px;
+      border-left: 2px solid var(--cyan);
+      padding: 10px;
+      border-radius: 4px;
       min-height: 44px;
     }
+    .links { display: flex; gap: 8px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <div class="head">
-        <span class="title">J.A.R.V.I.S. REMOTE</span>
-        <span class="clock" id="remClock">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</span>
-      </div>
-      <div class="stats" id="remStats">CPU --% | RAM --% | DISK --%</div>
-    </div>
+  <header class="top">
+    <div class="title">J.A.R.V.I.S. REMOTE</div>
+    <div id="remClock" class="clock">00<span class="clock-colon">:</span>00<span class="clock-colon">:</span>00</div>
+  </header>
 
-    <div class="card">
-      <form class="cmd-row" id="remForm">
-        <input id="remInput" type="text" placeholder="Command J.A.R.V.I.S. HUD..." autocomplete="off" />
-        <button class="btn" type="submit">SEND</button>
-      </form>
-      <div class="reply-box" id="remReply">Standing by for remote directive, sir.</div>
+  <section class="panel">
+    <div class="label">Live Host Telemetry</div>
+    <div class="stats">
+      <div class="stat-box"><div class="stat-k">CPU</div><div id="rCpu" class="stat-v">0%</div></div>
+      <div class="stat-box"><div class="stat-k">RAM</div><div id="rRam" class="stat-v">0%</div></div>
+      <div class="stat-box"><div class="stat-k">DISK</div><div id="rDisk" class="stat-v">0%</div></div>
     </div>
+  </section>
 
-    <div class="card">
-      <div class="proto-grid">
-        <button class="btn" data-proto="DIAGNOSTICS">DIAGNOSTICS</button>
-        <button class="btn gold" data-proto="HOUSE PARTY">HOUSE PARTY</button>
-        <button class="btn" data-proto="PERIMETER LOCKDOWN">LOCKDOWN</button>
-        <button class="btn" data-proto="ARC OVERDRIVE">ARC OVERDRIVE</button>
-      </div>
-    </div>
+  <section class="panel">
+    <div class="label">Dispatch Voice / Text Command to HUD</div>
+    <form id="remForm" class="cmd-row" autocomplete="off">
+      <input id="remInput" class="cmd-input" type="text" placeholder="Command J.A.R.V.I.S..." />
+      <button id="remMic" class="btn" type="button">MIC</button>
+      <button class="btn" type="submit">SEND</button>
+    </form>
+    <div id="remReply" class="reply-box">Standing by for Stark Remote command, Sir.</div>
+  </section>
 
-    <div class="card">
-      <div class="head">
-        <span style="font-size:13px;letter-spacing:2px;color:var(--cyan)">HOME ASSISTANT</span>
-        <a href="/" style="font-family:var(--mono);font-size:11px;color:var(--dim);text-decoration:none">OPEN HUD</a>
-      </div>
-      <div class="ha-grid" id="remHaGrid"></div>
+  <section class="panel">
+    <div class="label">Stark Protocols</div>
+    <div class="proto-grid">
+      <button class="btn" data-proto="DIAGNOSTICS" type="button">DIAGNOSTICS</button>
+      <button class="btn gold" data-proto="HOUSE PARTY" type="button">HOUSE PARTY</button>
+      <button class="btn" data-proto="PERIMETER LOCKDOWN" type="button">PERIMETER</button>
     </div>
+  </section>
+
+  <section class="panel">
+    <div class="label">Home Assistant Controls</div>
+    <div id="remHa" class="ha-grid"></div>
+  </section>
+
+  <div class="links">
+    <a class="btn" style="flex:1" href="/">OPEN LIVE HUD</a>
+    <a class="btn" style="flex:1" href="/admin.html">OPEN ADMIN</a>
   </div>
 
   <script>
     function tick() {
       const n = new Date();
-      document.getElementById('remClock').innerHTML = `${String(n.getHours()).padStart(2,'0')}<span class="blink-colon">:</span>${String(n.getMinutes()).padStart(2,'0')}<span class="blink-colon">:</span>${String(n.getSeconds()).padStart(2,'0')}`;
+      document.getElementById('remClock').innerHTML =
+        `${String(n.getHours()).padStart(2, '0')}<span class="clock-colon">:</span>` +
+        `${String(n.getMinutes()).padStart(2, '0')}<span class="clock-colon">:</span>` +
+        `${String(n.getSeconds()).padStart(2, '0')}`;
     }
     tick();
     setInterval(tick, 1000);
 
-    async function refreshTelemetry() {
-      const t = await (await fetch('/api/telemetry')).json();
-      document.getElementById('remStats').textContent = `CPU ${t.cpuPercent}% | RAM ${t.memPercent}% | DISK ${t.diskPercent}% | ${t.activeProvider}`;
-    }
-
-    async function refreshHa() {
-      const data = await (await fetch('/api/ha/states')).json();
-      const grid = document.getElementById('remHaGrid');
-      grid.innerHTML = '';
-      for (const e of (data.entities || []).slice(0, 6)) {
-        const btn = document.createElement('button');
-        const isOn = ['on', 'playing', '21°C', '23°C'].includes(String(e.state));
-        btn.className = `ha-btn ${isOn ? 'on' : ''}`;
-        btn.innerHTML = `<strong>${e.name}</strong><small>${String(e.state).toUpperCase()}</small>`;
-        btn.onclick = async () => {
-          await fetch('/api/ha/toggle', {
+    function renderHa(ha) {
+      const grid = document.getElementById('remHa');
+      grid.innerHTML = (ha?.entities || []).map((e) => {
+        const on = ['on', 'playing', 'cool', 'locked', 'home'].includes(String(e.state).toLowerCase());
+        return `<button class="ha-btn ${on ? 'is-on' : ''}" data-id="${e.entity_id}">
+          <div class="ha-name">${e.name}</div>
+          <div class="ha-state">${e.state}</div>
+        </button>`;
+      }).join('');
+      grid.querySelectorAll('.ha-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          fetch('/api/ha/toggle', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ entity_id: e.entity_id })
+            body: JSON.stringify({ entity_id: b.dataset.id })
           });
-          refreshHa();
-        };
-        grid.appendChild(btn);
-      }
+        });
+      });
     }
 
-    document.getElementById('remForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const input = document.getElementById('remInput');
-      const prompt = input.value.trim();
-      if (!prompt) return;
-      input.value = '';
-      document.getElementById('remReply').textContent = 'Transmitting to J.A.R.V.I.S. core...';
+    async function sendCmd(text) {
+      if (!text.trim()) return;
+      document.getElementById('remReply').textContent = 'Processing...';
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, source: 'REMOTE' })
+        body: JSON.stringify({ prompt: text.trim(), source: 'REMOTE' })
       });
       const data = await res.json();
-      document.getElementById('remReply').textContent = `[${data.provider}] ${data.reply}`;
+      document.getElementById('remReply').textContent = `[${data.provider || 'CORE'}] ${data.reply || data.error}`;
+    }
+
+    document.getElementById('remForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('remInput');
+      const v = inp.value;
+      inp.value = '';
+      sendCmd(v);
     });
 
     document.querySelectorAll('[data-proto]').forEach((b) => {
-      b.onclick = async () => {
+      b.addEventListener('click', async () => {
         const res = await fetch('/api/protocol', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: b.dataset.proto })
         });
-        const d = await res.json();
-        document.getElementById('remReply').textContent = d.detail;
-      };
+        const data = await res.json();
+        document.getElementById('remReply').textContent = `[${data.provider || 'PROTOCOL'}] ${data.reply}`;
+      });
     });
 
-    refreshTelemetry();
-    refreshHa();
-    setInterval(refreshTelemetry, 3000);
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    document.getElementById('remMic').addEventListener('click', () => {
+      const btn = document.getElementById('remMic');
+      if (!SR) {
+        document.getElementById('remReply').textContent = 'Speech recognition unavailable on this browser.';
+        return;
+      }
+      const r = new SR();
+      r.lang = 'en-US';
+      r.onstart = () => btn.classList.add('listening');
+      r.onend = () => btn.classList.remove('listening');
+      r.onresult = (ev) => sendCmd(ev.results[0][0].transcript);
+      r.start();
+    });
+
+    async function loadHa() {
+      try {
+        const r = await fetch('/api/ha/states');
+        if (r.ok) renderHa(await r.json());
+      } catch {}
+    }
+
+    function connectWs() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const ws = new WebSocket(`${proto}//${location.host}`);
+      ws.onopen = () => loadHa();
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        const type = msg.type || msg.event;
+        const p = msg.payload !== undefined ? msg.payload : msg.data;
+        if (type === 'telemetry' && p) {
+          document.getElementById('rCpu').textContent = `${p.cpuPercent}%`;
+          document.getElementById('rRam').textContent = `${p.memPercent}%`;
+          document.getElementById('rDisk').textContent = `${p.diskPercent ?? p.disk?.percent ?? 0}%`;
+        } else if (type === 'ha_update' && p) {
+          renderHa(p);
+        } else if (type === 'ha_refresh') {
+          loadHa();
+        } else if (type === 'protocol' && p) {
+          document.getElementById('remReply').textContent = `[${p.name}] ${p.detail || ''}`;
+        }
+      };
+      ws.onclose = () => setTimeout(connectWs, 2500);
+    }
+    loadHa();
+    connectWs();
   </script>
 </body>
 </html>

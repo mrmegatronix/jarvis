@@ -8,7 +8,7 @@ const express = require('express');
 const { WebSocketServer } = require('ws');
 require('dotenv').config();
 
-const PORT = Number(process.env.PORT || 3090);
+const PORT = Number(process.env.PORT || 3091);
 const HOST = '0.0.0.0';
 const DATA_DIR = path.join(__dirname, 'data');
 const CONFIG_PATH = path.join(DATA_DIR, 'config.json');
