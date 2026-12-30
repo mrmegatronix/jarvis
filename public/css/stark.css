@@ -1,18 +1,18 @@
 :root {
-  --bg-void: #020810;
-  --bg-panel: rgba(5, 19, 34, 0.82);
-  --bg-card: rgba(8, 30, 54, 0.68);
+  --bg-void: #000000;
+  --bg-panel: rgba(4, 6, 9, 0.94);
+  --bg-card: rgba(8, 12, 18, 0.92);
   --cyan: #00e5ff;
-  --cyan-dim: rgba(0, 229, 255, 0.32);
-  --cyan-glow: rgba(0, 229, 255, 0.16);
+  --cyan-dim: rgba(0, 229, 255, 0.28);
+  --cyan-glow: rgba(0, 229, 255, 0.14);
   --blue: #0095ff;
   --gold: #ffb300;
-  --gold-dim: rgba(255, 179, 0, 0.45);
+  --gold-dim: rgba(255, 179, 0, 0.42);
   --green: #00ff88;
-  --green-dim: rgba(0, 255, 136, 0.45);
+  --green-dim: rgba(0, 255, 136, 0.42);
   --red: #ff5252;
-  --text: #e2f8ff;
-  --text-dim: #7aa8bf;
+  --text: #eaf9ff;
+  --text-dim: #6f94a8;
   --font-hud: 'Orbitron', 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
   --font-ui: 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
@@ -28,33 +28,28 @@ html, body {
   width: 100vw;
   height: 100vh;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 42%, #08233e 0%, #030e1b 52%, #01050a 100%);
+  background: #000000;
   color: var(--text);
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
 
-/* Subtle holographic grid + vignette */
+/* Subtle OLED grid overlay */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(rgba(0, 229, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 229, 255, 0.035) 1px, transparent 1px);
-  background-size: 36px 36px;
+    linear-gradient(rgba(0, 229, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.022) 1px, transparent 1px);
+  background-size: 40px 40px;
   pointer-events: none;
   z-index: 0;
 }
 
 body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
-  pointer-events: none;
-  z-index: 0;
+  display: none;
 }
 
 .nowrap {
@@ -93,9 +88,9 @@ body::after {
   justify-content: space-between;
   gap: 16px;
   padding: 0 20px;
-  background: linear-gradient(180deg, rgba(3, 28, 50, 0.92), rgba(2, 12, 24, 0.85));
+  background: #000000;
   border-bottom: 1px solid var(--cyan-dim);
-  box-shadow: 0 2px 24px rgba(0, 229, 255, 0.12);
+  box-shadow: 0 1px 16px rgba(0, 229, 255, 0.08);
   min-width: 0;
 }
 
@@ -588,7 +583,7 @@ body::after {
 .cmd-input {
   flex: 1;
   min-width: 0;
-  background: rgba(2, 12, 24, 0.92);
+  background: #000000;
   border: 1px solid var(--cyan-dim);
   border-radius: 4px;
   padding: 9px 12px;
@@ -685,7 +680,7 @@ body::after {
   justify-content: space-between;
   gap: 16px;
   padding: 0 20px;
-  background: rgba(2, 12, 24, 0.9);
+  background: #000000;
   border-top: 1px solid var(--cyan-dim);
   font-family: var(--font-mono);
   font-size: 10.5px;
