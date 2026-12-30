@@ -232,6 +232,7 @@
     els.uptimeMeta.textContent = formatUptime(t.uptimeSec);
     els.providerBadge.textContent = `AI: ${t.activeProvider}`;
     els.haBadge.textContent = `HA: ${t.haMode}`;
+    els.haBadge.className = `pill ${t.haMode === 'LIVE' ? 'green' : 'gold'}`;
     els.haMeta.textContent = t.haMode;
 
     networkNodes = t.network || [];
@@ -258,8 +259,8 @@
   function renderHomeAssistant(data) {
     els.haMeta.textContent = data.mode || 'STARK SIM';
     els.haGrid.innerHTML = '';
-    for (const ent of (data.entities || []).slice(0, 6)) {
-      const isOn = ['on', 'playing', 'heat', 'cool', '21°C', '23°C'].includes(String(ent.state));
+    for (const ent of (data.entities || []).slice(0, 8)) {
+      const isOn = ['on', 'playing', 'heat', 'cool', 'home', '21°C', '23°C'].includes(String(ent.state).toLowerCase());
       const card = document.createElement('div');
       card.className = `ha-card ${isOn ? 'active' : ''}`;
       card.innerHTML = `
