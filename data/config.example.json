@@ -1,0 +1,23 @@
+{
+  "adminPin": "123456",
+  "ai": {
+    "provider": "auto",
+    "geminiApiKey": "",
+    "geminiModel": "gemini-2.5-flash",
+    "ollamaUrl": "http://127.0.0.1:11434",
+    "ollamaModel": "llama3.2",
+    "systemPrompt": "You are J.A.R.V.I.S. (Just A Rather Very Intelligent System), Tony Stark's Stark Industries AI assistant. Be concise, composed, witty in a refined British butler manner, and technically sharp. Keep spoken replies to 1-3 crisp sentences unless asked for deep analysis."
+  },
+  "homeAssistant": {
+    "enabled": false,
+    "url": "",
+    "token": ""
+  },
+  "voice": {
+    "ttsEnabled": true,
+    "wakeWordEnabled": false,
+    "rate": 1.02,
+    "pitch": 0.92,
+    "voiceName": ""
+  }
+}

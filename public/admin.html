@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. — Stark Admin Console</title>
+  <style>
+    :root {
+      --bg: #020810;
+      --panel: rgba(6, 22, 40, 0.84);
+      --cyan: #00c4ff;
+      --green: #00ff88;
+      --red: #ff6b6b;
+      --gold: #ffb300;
+      --text: #e2f7ff;
+      --dim: #7cb0c4;
+      --mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      --sans: 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 25%, #08233d 0%, #020810 70%);
+      color: var(--text);
+      font-family: var(--sans);
+    }
+
+    @keyframes starkBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.12; } }
+    .blink-colon { animation: starkBlink 1s steps(1, end) infinite; color: var(--cyan); }
+
+    /* PIN Gate (pin-coded-access standard) */
+    .gate-overlay {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 1px solid rgba(0, 196, 255, 0.25);
+      border-radius: 16px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(0, 196, 255, 0.1);
+    }
+
+    .gate-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .gate-sub {
+      font-size: 13px;
+      color: var(--dim);
+      margin-bottom: 26px;
+    }
+
+    .otp-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .otp-cell {
+      width: 48px;
+      height: 56px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 22px;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      caret-color: #00c4ff;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      -moz-appearance: textfield;
+    }
+    .otp-cell::-webkit-inner-spin-button,
+    .otp-cell::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .otp-cell:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .otp-cell:focus {
+      border-color: #00c4ff;
+      background: rgba(0, 196, 255, 0.1);
+      box-shadow: 0 0 0 4px rgba(0, 196, 255, 0.22);
+    }
+    .otp-cell.filled {
+      border-color: rgba(0, 196, 255, 0.45);
+      background: rgba(0, 196, 255, 0.07);
+    }
+    .otp-cell.success {
+      border-color: #00ff88;
+      background: rgba(0, 255, 136, 0.12);
+      color: #00ff88;
+      box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.18);
+    }
+    .otp-cell.error {
+      border-color: #ff6b6b;
+      background: rgba(255, 107, 107, 0.12);
+      color: #ff6b6b;
+      box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.18);
+    }
+
+    @keyframes otpShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-2px); }
+      30% { transform: translateX(4px); }
+      45% { transform: translateX(-7px); }
+      60% { transform: translateX(7px); }
+      75% { transform: translateX(-7px); }
+      88% { transform: translateX(4px); }
+      95% { transform: translateX(-2px); }
+    }
+    .otp-row.shake {
+      animation: otpShake 500ms ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .otp-row.shake { animation: none; }
+    }
+
+    .otp-status {
+      min-height: 18px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--dim);
+      margin-bottom: 14px;
+    }
+    .otp-status.success { color: #00ff88; }
+    .otp-status.error { color: #ff6b6b; }
+
+    .gate-hint {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(124, 176, 196, 0.7);
+    }
+
+    /* Admin Console */
+    .admin-shell {
+      display: none;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+    }
+    .admin-shell.unlocked { display: block; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      background: var(--panel);
+      border: 1px solid rgba(0, 196, 255, 0.25);
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .top-bar h1 {
+      font-size: 20px;
+      letter-spacing: 3px;
+      color: var(--cyan);
+    }
+    .top-links { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid rgba(0, 196, 255, 0.35);
+      background: rgba(0, 196, 255, 0.1);
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { background: rgba(0, 196, 255, 0.24); border-color: var(--cyan); }
+    .btn.primary { background: var(--cyan); color: #020810; font-weight: 700; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(0, 196, 255, 0.22);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .card h2 {
+      font-size: 14px;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      border-bottom: 1px solid rgba(0, 196, 255, 0.2);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--dim);
+      margin-bottom: 5px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 7px;
+      border: 1px solid rgba(0, 196, 255, 0.24);
+      background: rgba(0, 10, 22, 0.85);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    .row-inline { display: flex; gap: 10px; align-items: center; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+    .check-row input { width: auto; }
+
+    .save-bar {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      background: var(--panel);
+      border: 1px solid rgba(0, 196, 255, 0.25);
+      border-radius: 10px;
+    }
+    .status-msg { font-family: var(--mono); font-size: 12.5px; color: var(--green); }
+  </style>
+</head>
+<body>
+  <!-- PIN ACCESS GATE -->
+  <div class="gate-overlay" id="pinGate">
+    <div class="gate-card">
+      <div class="gate-title">STARK SECURITY</div>
+      <div class="gate-sub">Enter 6-digit J.A.R.V.I.S. authorization PIN</div>
+      <div id="otpMount"></div>
+      <div class="gate-hint">Default PIN: 123456 (changeable inside Admin)</div>
+    </div>
+  </div>
+
+  <!-- ADMIN CONSOLE -->
+  <div class="admin-shell" id="adminShell">
+    <header class="top-bar">
+      <h1>J.A.R.V.I.S. ADMIN CONSOLE</h1>
+      <div class="top-links">
+        <span style="font-family:var(--mono);font-size:15px;color:var(--cyan)" id="adminClock">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</span>
+        <a class="btn" href="/">LIVE HUD</a>
+        <a class="btn" href="/remote.html">REMOTE</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- AI BACKENDS (Gemini + Ollama + Offline; NO OpenAI) -->
+      <section class="card">
+        <h2>AI NEURAL BACKENDS (GEMINI / OLLAMA / OFFLINE)</h2>
+        <div class="field">
+          <label>Active Routing Mode</label>
+          <select id="aiProvider">
+            <option value="auto">Auto (Gemini -> Ollama -> Offline)</option>
+            <option value="gemini">Gemini API Only</option>
+            <option value="ollama">Local Ollama Only</option>
+            <option value="offline">Offline Stark Command Core</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Gemini API Key <span id="geminiKeyState" style="color:var(--green)"></span></label>
+          <input id="geminiApiKey" type="password" placeholder="Paste Gemini API key (leave blank to keep existing)" />
+        </div>
+        <div class="field">
+          <label>Gemini Model</label>
+          <input id="geminiModel" type="text" placeholder="gemini-2.5-flash" />
+        </div>
+        <div class="field">
+          <label>Local Ollama URL</label>
+          <div class="row-inline">
+            <input id="ollamaUrl" type="text" placeholder="http://127.0.0.1:11434" />
+            <button class="btn" id="fetchOllamaBtn" type="button">SCAN MODELS</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Ollama Model</label>
+          <input id="ollamaModel" type="text" list="ollamaModelList" placeholder="llama3.2" />
+          <datalist id="ollamaModelList"></datalist>
+        </div>
+        <div class="field">
+          <label>J.A.R.V.I.S. System Persona Prompt</label>
+          <textarea id="systemPrompt" rows="3"></textarea>
+        </div>
+      </section>
+
+      <!-- HOME ASSISTANT + VOICE + SECURITY -->
+      <section class="card">
+        <h2>HOME ASSISTANT &amp; VOICE SYNTHESIS</h2>
+        <label class="check-row">
+          <input type="checkbox" id="haEnabled" />
+          <span>Enable Live Home Assistant Integration</span>
+        </label>
+        <div class="field">
+          <label>Home Assistant Base URL</label>
+          <input id="haUrl" type="text" placeholder="http://192.168.1.xxx:8123" />
+        </div>
+        <div class="field">
+          <label>Home Assistant Long-Lived Token <span id="haTokenState" style="color:var(--green)"></span></label>
+          <div class="row-inline">
+            <input id="haToken" type="password" placeholder="Paste HA token (leave blank to keep existing)" />
+            <button class="btn" id="testHaBtn" type="button">TEST HA</button>
+          </div>
+        </div>
+
+        <hr style="border:0;border-top:1px solid rgba(0,196,255,0.18);margin:14px 0" />
+
+        <label class="check-row">
+          <input type="checkbox" id="ttsEnabled" />
+          <span>Enable J.A.R.V.I.S. Voice Synthesis (TTS)</span>
+        </label>
+        <div class="row-inline" style="margin-bottom:12px;">
+          <div class="field" style="flex:1;margin:0">
+            <label>Speech Rate</label>
+            <input id="voiceRate" type="number" step="0.05" min="0.6" max="1.6" />
+          </div>
+          <div class="field" style="flex:1;margin:0">
+            <label>Speech Pitch</label>
+            <input id="voicePitch" type="number" step="0.05" min="0.5" max="1.5" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Change 6-Digit Admin PIN (optional)</label>
+          <input id="newPin" type="password" maxlength="6" inputmode="numeric" placeholder="Leave blank to keep current PIN" />
+        </div>
+      </section>
+    </div>
+
+    <div class="save-bar">
+      <span class="status-msg" id="saveStatus">Ready.</span>
+      <button class="btn primary" id="saveBtn" type="button">SAVE CONFIGURATION</button>
+    </div>
+  </div>
+
+  <script>
+    // Blinking colon clock
+    function tickClock() {
+      const n = new Date();
+      const el = document.getElementById('adminClock');
+      if (el) {
+        el.innerHTML = `${String(n.getHours()).padStart(2,'0')}<span class="blink-colon">:</span>${String(n.getMinutes()).padStart(2,'0')}<span class="blink-colon">:</span>${String(n.getSeconds()).padStart(2,'0')}`;
+      }
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    // pin-coded-access standard OTP controller
+    function createOtpInput(container, { length = 6, onChange, onComplete, validate } = {}) {
+      const row = document.createElement('div');
+      row.className = 'otp-row';
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', 'One-time verification code');
+
+      const status = document.createElement('div');
+      status.className = 'otp-status';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+
+      const cells = [];
+      for (let i = 0; i < length; i++) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.inputMode = 'numeric';
+        input.maxLength = 1;
+        input.autocomplete = 'one-time-code';
+        input.className = 'otp-cell';
+        input.setAttribute('aria-label', `Digit ${i + 1}`);
+        cells.push(input);
+        row.appendChild(input);
+      }
+
+      container.innerHTML = '';
+      container.appendChild(row);
+      container.appendChild(status);
+
+      const getValue = () => cells.map((c) => c.value).join('');
+      const updateFilled = () => cells.forEach((c) => c.classList.toggle('filled', c.value !== ''));
+
+      const clearStateClasses = () => {
+        row.classList.remove('shake');
+        status.className = 'otp-status';
+        status.textContent = '';
+        cells.forEach((c) => {
+          c.classList.remove('success', 'error');
+          c.readOnly = false;
+        });
+      };
+
+      const setSuccess = (msg = 'Verified') => {
+        clearStateClasses();
+        cells.forEach((c) => { c.classList.add('success'); c.readOnly = true; });
+        status.classList.add('success');
+        status.textContent = msg;
+      };
+
+      const setError = (msg = 'Invalid code, try again') => {
+        clearStateClasses();
+        cells.forEach((c) => c.classList.add('error'));
+        status.classList.add('error');
+        status.textContent = msg;
+        void row.offsetWidth;
+        row.classList.add('shake');
+      };
+
+      const checkComplete = async () => {
+        const code = getValue();
+        onChange?.(code);
+        if (code.length === length) {
+          onComplete?.(code);
+          if (validate) {
+            const ok = await validate(code);
+            if (ok) setSuccess('Verified');
+            else setError('Invalid code, try again');
+          }
+        }
+      };
+
+      cells.forEach((cell, idx) => {
+        cell.addEventListener('focus', () => cell.select());
+
+        cell.addEventListener('input', () => {
+          if (cell.readOnly) return;
+          clearStateClasses();
+          const digits = cell.value.replace(/\D/g, '');
+          cell.value = digits.charAt(0) || '';
+          updateFilled();
+          if (cell.value) {
+            const nextEmpty = cells.findIndex((c, j) => j > idx && !c.value);
+            if (nextEmpty !== -1) cells[nextEmpty].focus();
+            else if (idx + 1 < length) cells[idx + 1].focus();
+          }
+          checkComplete();
+        });
+
+        cell.addEventListener('keydown', (e) => {
+          if (cell.readOnly) return;
+          if (e.key === 'ArrowLeft') { e.preventDefault(); if (idx > 0) cells[idx - 1].focus(); }
+          else if (e.key === 'ArrowRight') { e.preventDefault(); if (idx + 1 < length) cells[idx + 1].focus(); }
+          else if (e.key === 'Home') { e.preventDefault(); cells[0].focus(); }
+          else if (e.key === 'End') {
+            e.preventDefault();
+            const lastFilled = cells.map((c) => c.value).lastIndexOf(cells.findLast?.((c) => c.value)?.value);
+            cells[Math.max(0, lastFilled === -1 ? 0 : Math.min(length - 1, lastFilled))].focus();
+          } else if (e.key === 'Delete') {
+            e.preventDefault();
+            clearStateClasses();
+            cell.value = '';
+            updateFilled();
+            onChange?.(getValue());
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            clearStateClasses();
+            if (cell.value) {
+              cell.value = '';
+            } else if (idx > 0) {
+              cells[idx - 1].value = '';
+              cells[idx - 1].focus();
+            }
+            updateFilled();
+            onChange?.(getValue());
+          } else if (/^\d$/.test(e.key) && cell.value === e.key) {
+            e.preventDefault();
+            clearStateClasses();
+            cell.value = e.key;
+            updateFilled();
+            if (idx + 1 < length) cells[idx + 1].focus();
+            checkComplete();
+          }
+        });
+
+        cell.addEventListener('paste', (e) => {
+          e.preventDefault();
+          if (cell.readOnly) return;
+          clearStateClasses();
+          const digits = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').slice(0, length);
+          if (!digits) return;
+          let pos = idx;
+          for (const d of digits) {
+            if (pos >= length) break;
+            cells[pos].value = d;
+            pos++;
+          }
+          updateFilled();
+          cells[Math.min(pos, length - 1)].focus();
+          checkComplete();
+        });
+      });
+
+      return {
+        getValue,
+        setValue(str) {
+          const digits = String(str).replace(/\D/g, '').slice(0, length);
+          cells.forEach((c, i) => { c.value = digits[i] || ''; });
+          updateFilled();
+        },
+        clear() { clearStateClasses(); cells.forEach((c) => { c.value = ''; }); updateFilled(); cells[0].focus(); },
+        focus() { cells[0].focus(); },
+        setError,
+        setSuccess,
+        reset() { clearStateClasses(); cells.forEach((c) => { c.value = ''; }); updateFilled(); }
+      };
+    }
+
+    let adminToken = '';
+
+    const otp = createOtpInput(document.getElementById('otpMount'), {
+      length: 6,
+      validate: async (code) => {
+        try {
+          const res = await fetch('/api/admin/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin: code })
+          });
+          const data = await res.json();
+          if (res.ok && data.verified) {
+            adminToken = data.token;
+            setTimeout(() => {
+              document.getElementById('pinGate').style.display = 'none';
+              document.getElementById('adminShell').classList.add('unlocked');
+              loadAdminConfig();
+            }, 450);
+            return true;
+          }
+          return false;
+        } catch {
+          return false;
+        }
+      }
+    });
+    otp.focus();
+
+    async function loadAdminConfig() {
+      const res = await fetch('/api/admin/config', { headers: { 'x-jarvis-token': adminToken } });
+      const cfg = await res.json();
+      document.getElementById('aiProvider').value = cfg.ai.provider;
+      document.getElementById('geminiKeyState').textContent = cfg.ai.hasGeminiKey ? '(SAVED)' : '(NOT SET)';
+      document.getElementById('geminiModel').value = cfg.ai.geminiModel;
+      document.getElementById('ollamaUrl').value = cfg.ai.ollamaUrl;
+      document.getElementById('ollamaModel').value = cfg.ai.ollamaModel;
+      document.getElementById('systemPrompt').value = cfg.ai.systemPrompt;
+
+      document.getElementById('haEnabled').checked = cfg.homeAssistant.enabled;
+      document.getElementById('haUrl').value = cfg.homeAssistant.url;
+      document.getElementById('haTokenState').textContent = cfg.homeAssistant.hasToken ? '(SAVED)' : '(NOT SET)';
+
+      document.getElementById('ttsEnabled').checked = cfg.voice.ttsEnabled;
+      document.getElementById('voiceRate').value = cfg.voice.rate;
+      document.getElementById('voicePitch').value = cfg.voice.pitch;
+    }
+
+    document.getElementById('fetchOllamaBtn').addEventListener('click', async () => {
+      const status = document.getElementById('saveStatus');
+      status.textContent = 'Scanning Ollama models...';
+      const url = document.getElementById('ollamaUrl').value.trim();
+      const res = await fetch(`/api/admin/ollama-models?url=${encodeURIComponent(url)}`, {
+        headers: { 'x-jarvis-token': adminToken }
+      });
+      const data = await res.json();
+      if (data.ok) {
+        const list = document.getElementById('ollamaModelList');
+        list.innerHTML = data.models.map((m) => `<option value="${m}"></option>`).join('');
+        status.textContent = `Found ${data.models.length} Ollama model(s).`;
+      } else {
+        status.textContent = `Ollama scan failed: ${data.error}`;
+      }
+    });
+
+    document.getElementById('testHaBtn').addEventListener('click', async () => {
+      const status = document.getElementById('saveStatus');
+      status.textContent = 'Testing Home Assistant connection...';
+      const res = await fetch('/api/admin/ha-test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-jarvis-token': adminToken },
+        body: JSON.stringify({
+          url: document.getElementById('haUrl').value.trim(),
+          token: document.getElementById('haToken').value.trim()
+        })
+      });
+      const data = await res.json();
+      status.textContent = data.ok ? `HA OK: ${data.message}` : `HA Error: ${data.error}`;
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', async () => {
+      const status = document.getElementById('saveStatus');
+      const payload = {
+        newPin: document.getElementById('newPin').value.trim(),
+        ai: {
+          provider: document.getElementById('aiProvider').value,
+          geminiApiKey: document.getElementById('geminiApiKey').value.trim(),
+          geminiModel: document.getElementById('geminiModel').value.trim(),
+          ollamaUrl: document.getElementById('ollamaUrl').value.trim(),
+          ollamaModel: document.getElementById('ollamaModel').value.trim(),
+          systemPrompt: document.getElementById('systemPrompt').value.trim()
+        },
+        homeAssistant: {
+          enabled: document.getElementById('haEnabled').checked,
+          url: document.getElementById('haUrl').value.trim(),
+          token: document.getElementById('haToken').value.trim()
+        },
+        voice: {
+          ttsEnabled: document.getElementById('ttsEnabled').checked,
+          rate: Number(document.getElementById('voiceRate').value || 1.02),
+          pitch: Number(document.getElementById('voicePitch').value || 0.92)
+        }
+      };
+      const res = await fetch('/api/admin/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-jarvis-token': adminToken },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        status.textContent = 'Configuration saved and broadcast to HUD.';
+        document.getElementById('geminiApiKey').value = '';
+        document.getElementById('haToken').value = '';
+        document.getElementById('newPin').value = '';
+        loadAdminConfig();
+      } else {
+        status.textContent = 'Save failed.';
+      }
+    });
+  </script>
+</body>
+</html>

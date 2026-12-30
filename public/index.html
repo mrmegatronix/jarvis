@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. — Stark Industries Tactical HUD</title>
+  <link rel="stylesheet" href="/css/stark.css" />
+</head>
+<body>
+  <div class="hud-shell">
+    <!-- HEADER -->
+    <header class="hud-header">
+      <div class="brand-block">
+        <div class="stark-emblem">MK</div>
+        <div style="min-width:0">
+          <div class="brand-title nowrap">J.A.R.V.I.S.</div>
+          <div class="brand-sub nowrap">STARK INDUSTRIES // MARK LXXXV NEURAL INTERFACE</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <span class="pill" id="providerBadge">AI: AUTO</span>
+        <span class="pill green" id="haBadge">HA: STARK SIM</span>
+        <button class="nav-btn" id="ttsToggleBtn" type="button">TTS: ON</button>
+        <a class="nav-btn" href="/remote.html" target="_blank" rel="noopener">REMOTE</a>
+        <a class="nav-btn" href="/admin.html" target="_blank" rel="noopener">ADMIN</a>
+        <div class="clock-box" id="hudClock">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</div>
+      </div>
+    </header>
+
+    <!-- 1080p 3-COLUMN HUD -->
+    <main class="hud-grid">
+      <!-- LEFT COLUMN: DIAGNOSTICS + HOME ASSISTANT -->
+      <section class="col">
+        <div class="panel" style="flex: 0 0 auto;">
+          <div class="panel-head">
+            <span class="panel-title">SYSTEM TELEMETRY</span>
+            <span class="panel-meta" id="hostMeta">STARK-CORE</span>
+          </div>
+
+          <div class="metric-row">
+            <span class="metric-label">CPU LOAD</span>
+            <div class="bar-track"><div class="bar-fill" id="cpuBar" style="width:0%"></div></div>
+            <span class="metric-val" id="cpuVal">0%</span>
+          </div>
+
+          <div class="metric-row">
+            <span class="metric-label">MEMORY</span>
+            <div class="bar-track"><div class="bar-fill" id="memBar" style="width:0%"></div></div>
+            <span class="metric-val" id="memVal">0%</span>
+          </div>
+
+          <div class="metric-row">
+            <span class="metric-label">STORAGE</span>
+            <div class="bar-track"><div class="bar-fill gold" id="diskBar" style="width:0%"></div></div>
+            <span class="metric-val" id="diskVal">0%</span>
+          </div>
+
+          <div class="net-list" id="netList">
+            <div class="net-item"><span>LINK</span><span>INITIALIZING...</span></div>
+          </div>
+        </div>
+
+        <div class="panel" style="flex: 1;">
+          <div class="panel-head">
+            <span class="panel-title">HOME ASSISTANT MATRIX</span>
+            <span class="panel-meta" id="haMeta">STARK SIM</span>
+          </div>
+          <div class="ha-grid" id="haGrid"></div>
+        </div>
+      </section>
+
+      <!-- CENTER COLUMN: ARC REACTOR CORE + AI COMMAND TERMINAL -->
+      <section class="col">
+        <div class="panel reactor-panel">
+          <div class="panel-head" style="width:100%;">
+            <span class="panel-title">ARC REACTOR // NEURAL CORE</span>
+            <span class="panel-meta" id="coreStatusMeta">OUTPUT 100%</span>
+          </div>
+
+          <div class="reactor-wrap">
+            <canvas id="reactorCanvas" width="340" height="340" title="Click to activate voice"></canvas>
+            <div class="reactor-status" id="reactorState">STANDBY</div>
+          </div>
+
+          <div class="protocol-bar">
+            <button class="proto-btn" id="micBtn" type="button">MIC VOICE</button>
+            <button class="proto-btn" data-proto="DIAGNOSTICS" type="button">DIAGNOSTICS</button>
+            <button class="proto-btn gold" data-proto="HOUSE PARTY" type="button">HOUSE PARTY</button>
+            <button class="proto-btn" data-proto="PERIMETER LOCKDOWN" type="button">LOCKDOWN</button>
+          </div>
+        </div>
+
+        <div class="panel terminal-panel">
+          <div class="panel-head">
+            <span class="panel-title">J.A.R.V.I.S. COMMAND TERMINAL</span>
+            <span class="panel-meta" id="wsState">WS: CONNECTING</span>
+          </div>
+
+          <div class="chat-feed" id="chatFeed">
+            <div class="msg jarvis">
+              <div class="msg-head"><span>J.A.R.V.I.S.</span><span>BOOT</span></div>
+              <div>Good day, sir. Stark Industries J.A.R.V.I.S. HUD is online. Click the Arc Reactor or enter a command below.</div>
+            </div>
+          </div>
+
+          <form class="cmd-form" id="cmdForm">
+            <input class="cmd-input" id="cmdInput" type="text" placeholder="Enter directive for J.A.R.V.I.S. (e.g. 'run diagnostics' or 'house party protocol')..." autocomplete="off" />
+            <button class="cmd-send" type="submit">EXECUTE</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: NETWORK RADAR + LIVE EVENT FEED -->
+      <section class="col">
+        <div class="panel" style="flex: 0 0 auto;">
+          <div class="panel-head">
+            <span class="panel-title">PERIMETER RADAR</span>
+            <span class="panel-meta" id="loadMeta">LOAD 0.00</span>
+          </div>
+          <div class="radar-wrap">
+            <canvas id="radarCanvas" width="230" height="230"></canvas>
+          </div>
+        </div>
+
+        <div class="panel" style="flex: 1;">
+          <div class="panel-head">
+            <span class="panel-title">STARK EVENT STREAM</span>
+            <span class="panel-meta" id="uptimeMeta">UP 0h 0m</span>
+          </div>
+          <div class="log-list" id="eventLog"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="hud-footer">
+      <span class="nowrap">STARK INDUSTRIES // PROPRIETARY NEURAL TELEMETRY</span>
+      <span class="nowrap" id="footerProtocol">PROTOCOL: NOMINAL</span>
+      <span class="nowrap">TAILSCALE 100.114.224.85:3090 | LAN 192.168.1.221:3090</span>
+    </footer>
+  </div>
+
+  <script src="/js/hud.js"></script>
+</body>
+</html>
